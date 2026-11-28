@@ -1,0 +1,24 @@
+{
+  "name": "monthend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MonthEnd - survive 30 days on ₹5,000. A swipe survival game for Indian college students.",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server.js",
+    "sim": "node scripts/simulate.js"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "better-sqlite3": "^12.4.1",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^4.1.0",
+    "vite": "^6.0.0"
+  }
+}

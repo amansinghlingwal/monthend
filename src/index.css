@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0F131A;
+  /* Soft off-white: pure #FFF on dark causes glare/halation. Overrides Tailwind text-white / bg-white. */
+  --color-white: #E8EBF1;
+  --color-surface: #171C26;
+  --color-raised: #1F2531;
+  --color-line: #2B3241;
+  --color-muted: #9AA3B4;
+  --color-lime: #B5E25A;
+  --color-coral: #EC6965;
+  --color-sky: #5EBCE8;
+  --color-amber: #EBAF47;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: #E8EBF1;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  overflow-x: hidden;
+}
+button { cursor: pointer; touch-action: manipulation; }
+.num { font-variant-numeric: tabular-nums; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+.shake { animation: shake 0.42s ease-in-out; }
+
+@keyframes flash-coral {
+  0%, 100% { box-shadow: 0 0 0 1px var(--color-line); }
+  30% { box-shadow: 0 0 0 2px var(--color-coral), 0 0 28px rgba(236, 105, 101, 0.3); }
+}
+.flash-coral { animation: flash-coral 0.9s ease-out; }
+
+@keyframes drop-in {
+  0% { transform: translate(-50%, -16px); opacity: 0; }
+  12%, 85% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, -8px); opacity: 0; }
+}
+.toast { animation: drop-in 1.3s ease-out forwards; }
+
+@keyframes pill {
+  0% { transform: translateY(8px); opacity: 0; }
+  10%, 85% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+.pill { animation: pill 1.8s ease-out forwards; }
+
+@keyframes card-in {
+  from { transform: scale(0.94) translateY(10px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.card-in { animation: card-in 0.28s cubic-bezier(.2,.8,.2,1); }
+
+@keyframes delta {
+  0% { transform: translateY(4px); opacity: 0; }
+  15%, 75% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-6px); opacity: 0; }
+}
+.delta { animation: delta 1.3s ease-out forwards; }
+
+@keyframes balance-hit {
+  0%, 100% { color: var(--color-lime); }
+  25% { color: var(--color-coral); }
+}
+.balance-hit { animation: balance-hit 0.9s ease-out; }
+
+@keyframes low-pulse { 50% { opacity: 0.62; } }
+.low-pulse { animation: low-pulse 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Meter preview dot while dragging: pulses, never shows sign or size of the change. */
+@keyframes preview-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; box-shadow: 0 0 0 0 rgba(255,255,255,0.45); }
+  50% { transform: scale(1.35); opacity: 0.7; box-shadow: 0 0 0 5px rgba(255,255,255,0); }
+}
+.preview-dot { animation: preview-pulse 0.9s ease-in-out infinite; }
+
+@keyframes twist-in {
+  0% { transform: translateY(10px) scale(0.96); opacity: 0; }
+  8%, 88% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+.twist { animation: twist-in 2.6s ease-out forwards; }
+
+/* ---------- Phone-size tuning ---------- */
+/* Card body is a size container: text scales with card width AND height. */
+/* Card body: sizes text from its own box. It must NOT be a scrollable box (overflow:auto),
+   or phones reset touch-action there and steal horizontal drags from the swipe handler. */
+.card-body { container-type: size; overflow: hidden; overflow: clip; }
+/* Whole card: browser keeps vertical pans, the game gets every horizontal drag. */
+.swipe-card, .swipe-card * { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.card-text { font-size: clamp(15px, min(7.4cqw, 9.6cqh), 27px); }
+
+/* Respect notches / home indicators (viewport-fit=cover). */
+.safe-screen {
+  padding-top: max(0.6rem, env(safe-area-inset-top));
+  padding-left: max(0.875rem, env(safe-area-inset-left));
+  padding-right: max(0.875rem, env(safe-area-inset-right));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+@media (min-width: 360px) {
+  .safe-screen {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+}
+.objective { font-size: clamp(10px, 3.1vw, 12px); }
+@media (min-width: 375px) { .objective { font-size: clamp(9.4px, 2.5vw, 12px); } }
+
+/* ---------- Motion polish ---------- */
+:root {
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* New card rises from the deck with a soft overshoot; its content follows in a short stagger. */
+@keyframes card-enter {
+  0% { transform: translateY(26px) scale(.9); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.card-enter { animation: card-enter 460ms var(--ease-spring) both; }
+
+@keyframes fade-up { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.enter-1 { animation: fade-up 360ms var(--ease-out-expo) 80ms both; }
+.enter-2 { animation: fade-up 420ms var(--ease-out-expo) 160ms both; }
+
+@keyframes emoji-pop {
+  0% { transform: scale(.4) rotate(-14deg); opacity: 0; }
+  70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+.emoji-pop { animation: emoji-pop 520ms var(--ease-spring) 110ms both; }
+
+@keyframes badge-pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.badge-pop { animation: badge-pop 420ms var(--ease-spring) 260ms both; }
+
+/* Meter bars glide and glow briefly when they change. */
+.meter-fill { transition: width 700ms var(--ease-out-expo), background-color 300ms; }
+@keyframes meter-glow {
+  0% { box-shadow: 0 0 0 1px var(--color-line); }
+  25% { box-shadow: 0 0 0 1px var(--glow, #fff), 0 0 18px -2px var(--glow, #fff); }
+  100% { box-shadow: 0 0 0 1px var(--color-line); }
+}
+.meter-glow { animation: meter-glow 900ms ease-out; }
+
+/* Balance figure "bumps" when money moves. */
+@keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.09); } 100% { transform: scale(1); } }
+.bump { animation: bump 420ms var(--ease-spring); transform-origin: right center; }
+
+/* Day progress bar glides. */
+.day-fill { transition: width 600ms var(--ease-out-expo); }
+
+/* Springier toast + crowd pill + twist banner entrances. */
+@keyframes toast-spring {
+  0% { transform: translate(-50%, -130%) scale(.96); opacity: 0; }
+  14% { transform: translate(-50%, 6%) scale(1); opacity: 1; }
+  22%, 82% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, -120%); opacity: 0; }
+}
+.toast { animation: toast-spring 1.3s var(--ease-out-expo) forwards; }
+
+/* Game Over screen: content slides up in sequence; obituary image settles in. */
+@keyframes rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rise { animation: rise 520ms var(--ease-out-expo) both; }
+.rise-1 { animation-delay: 60ms; }
+.rise-2 { animation-delay: 160ms; }
+.rise-3 { animation-delay: 260ms; }
+.rise-4 { animation-delay: 380ms; }
+@keyframes obit-in {
+  0% { transform: translateY(30px) rotate(-2.5deg) scale(.94); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.obit-in { animation: obit-in 700ms var(--ease-spring) 200ms both; }
+
+/* Buttons feel physical. */
+.press { transition: transform 160ms var(--ease-spring), background-color 200ms, box-shadow 200ms, border-color 200ms; }
+.press:active { transform: scale(.96); }
