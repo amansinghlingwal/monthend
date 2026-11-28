@@ -115,8 +115,9 @@ const PRIVATE_IP = /^(::ffff:)?(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|
 app.use('/api', (req, _res, next) => {
   if (ipDiag < 3) {
     ipDiag += 1;
-    const hops = (req.get('x-forwarded-for') || '').split(',').filter((s) => s.trim()).length;
-    console.log(`[rate-limit] forwarded hops=${hops}, client key is ${PRIVATE_IP.test(req.ip || '') ? 'PRIVATE (proxy address — limits would be shared!)' : 'public (per visitor, OK)'}`);
+    const chain = (req.get('x-forwarded-for') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const lastHopPrivate = chain.length ? PRIVATE_IP.test(chain[chain.length - 1]) : null;
+    console.log(`[rate-limit] forwarded hops=${chain.length}, key is ${PRIVATE_IP.test(req.ip || '') ? 'PRIVATE' : 'public'}, key==original visitor: ${chain.length ? req.ip === chain[0] : 'n/a'}, last hop private: ${lastHopPrivate}`);
   }
   next();
 });
