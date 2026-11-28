@@ -31,3 +31,10 @@ Dev with hot reload: `npm start` in one terminal, `npm run dev` in another (Vite
 
 ## Balance
 `npm run sim` plays 20k games per bot. Current tuning (₹47/day): random ≈ 0.9% wins, human-like bot (70% sensible) ≈ 12.2%, perfect-info greedy ≈ 18%. Day 1 always deals the `pocket_money` starter card. Main knob: `DAILY` in `src/game/engine.js`.
+
+## Security & abuse protection
+- **No secrets in the code.** No API keys, no paid third-party APIs. The only env vars are `PORT` and `DATA_DIR` (set by Embarko). The Embarko deploy key lives outside the repo (`~/.embarko/credentials`).
+- **Rate limits** (in `server.js`, no dependencies): 60 votes per IP (refills 1/s), 300-vote global burst ceiling (60/s) so even a botnet can't flood the database, 30 stats reads per IP (refills 1 per 2 s). Normal play never hits them.
+- **Input validation:** card IDs checked against a fixed list, direction must be `left`/`right`, 1 KB body limit, prepared SQL statements only.
+- **No info leaks:** custom error handler returns generic JSON (no stack traces or paths); `x-powered-by` disabled; `nosniff`, `Referrer-Policy`, `Permissions-Policy` headers.
+- **Cheap under load:** stats responses cached 5 s; SQLite WAL with `synchronous=NORMAL`; slow-connection timeouts (15 s headers, 20 s request).
