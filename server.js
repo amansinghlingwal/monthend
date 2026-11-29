@@ -95,9 +95,9 @@ const statsPerIp = rateLimiter({ capacity: 30, perSec: 0.5, keyFn: byIp });
 // ---------- HTTP ----------
 const app = express();
 app.disable('x-powered-by');
-// Behind Embarko's proxy: trust only private-network hops, so req.ip is the real client and a
-// client-forged X-Forwarded-For can't be used to dodge the per-IP limits.
-app.set('trust proxy', 'loopback, linklocal, uniquelocal');
+// Embarko sits 2 proxy hops in front of the app, so trusting exactly 2 hops makes req.ip the real
+// visitor while client-forged X-Forwarded-For entries (added to the left) are ignored.
+app.set('trust proxy', 2);
 
 // Basic security headers (Embarko sets its own Content-Security-Policy).
 app.use((_req, res, next) => {
