@@ -72,7 +72,7 @@ function roundRectPath(g, x, y, w, h, r) {
   g.closePath();
 }
 
-export function renderObituary(d) {
+function drawObituary(d) {
   const W = 1080, H = 1920;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -192,5 +192,16 @@ export function renderObituary(d) {
   g.fillStyle = C.lime; font(g, 700, 44, DISPLAY);
   g.fillText('monthend.embarko.app', CX, H - 66);
 
-  return cv.toDataURL('image/png');
+  return cv;
+}
+
+/**
+ * PNG as a Blob (not a data: URL). Phones only offer "Save / Share image" on long-press for real
+ * image URLs, and a ~700 KB data: URL gets ignored, so the page shows it via URL.createObjectURL.
+ */
+export function renderObituaryBlob(d) {
+  const cv = drawObituary(d);
+  return new Promise((resolve, reject) => {
+    cv.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not render image'))), 'image/png');
+  });
 }

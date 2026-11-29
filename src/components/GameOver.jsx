@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CAUSES, archetype, daysSurvived } from '../game/engine.js';
-import { ensureFonts, renderObituary } from '../lib/obituary.js';
+import { ensureFonts, renderObituaryBlob } from '../lib/obituary.js';
 import { inr, store } from '../lib/api.js';
 
 async function copyText(text) {
@@ -26,7 +26,8 @@ async function copyText(text) {
 
 export default function GameOver({ game, challenge, onRestart }) {
   const [name, setName] = useState(() => store.get('monthend_name') || '');
-  const [img, setImg] = useState('');
+  // { url: blob: URL for the <img> (long-press friendly), file: ready-made PNG File for sharing }
+  const [shot, setShot] = useState(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -38,14 +39,23 @@ export default function GameOver({ game, challenge, onRestart }) {
   useEffect(() => { ensureFonts().then(() => setFontsReady(true)); }, []);
   useEffect(() => {
     if (!fontsReady) return;
-    const id = setTimeout(() => {
-      setImg(renderObituary({
-        name, day, balance: game.money, cause: game.cause, causeText, archetype: title, won,
-        seed: game.seed, sanity: game.sanity, cgpa: game.cgpa, dosti: game.dosti,
-      }));
+    let cancelled = false;
+    const id = setTimeout(async () => {
+      try {
+        const blob = await renderObituaryBlob({
+          name, day, balance: game.money, cause: game.cause, causeText, archetype: title, won,
+          seed: game.seed, sanity: game.sanity, cgpa: game.cgpa, dosti: game.dosti,
+        });
+        if (cancelled) return;
+        // The File is built now, not on tap: phones only open the share sheet if navigator.share()
+        // is called immediately in the tap handler (no awaiting first).
+        setShot({ url: URL.createObjectURL(blob), file: new File([blob], 'monthend-obituary.png', { type: 'image/png' }) });
+      } catch { /* leave the placeholder */ }
     }, 60);
-    return () => clearTimeout(id);
+    return () => { cancelled = true; clearTimeout(id); };
   }, [fontsReady, name, day, game, causeText, title, won]);
+  // Free the previous image's memory whenever a new one replaces it (and on leaving the screen).
+  useEffect(() => () => { if (shot) URL.revokeObjectURL(shot.url); }, [shot]);
 
   const onName = (v) => {
     const clean = v.slice(0, 24);
@@ -92,25 +102,26 @@ export default function GameOver({ game, challenge, onRestart }) {
     document.getElementById('share-targets')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const onDownload = async () => {
-    if (!img) return;
-    // Native share sheet where supported (best path to Stories on mobile).
-    try {
-      const blob = await (await fetch(img)).blob();
-      const file = new File([blob], 'monthend-obituary.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'My MonthEnd Financial Obituary' });
-        return;
-      }
-    } catch (e) {
-      if (e?.name === 'AbortError') return;
-    }
+  // Can this browser hand the PNG to the phone's share sheet (Instagram / WhatsApp / Snapchat Stories)?
+  const canShareImage = !!(shot && navigator.canShare?.({ files: [shot.file] }));
+
+  const onSaveImage = () => {
+    if (!shot) return;
     const a = document.createElement('a');
-    a.href = img;
+    a.href = shot.url;
     a.download = 'monthend-obituary.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
+  };
+
+  /** Share the image itself. Called synchronously from the tap so the phone allows the share sheet;
+   *  the image-only payload is what Instagram/Snapchat need to offer "Story". */
+  const onShareImage = () => {
+    if (!shot) return;
+    if (!canShareImage) { onSaveImage(); return; }
+    navigator.share({ files: [shot.file], title: 'My MonthEnd Financial Obituary' })
+      .catch((e) => { if (e?.name !== 'AbortError') onSaveImage(); });
   };
 
   let verdict = null;
@@ -158,23 +169,43 @@ export default function GameOver({ game, challenge, onRestart }) {
       </label>
 
       <div className="mt-5">
-        {img ? (
+        {shot ? (
           <img
-            src={img}
+            src={shot.url}
             alt={`MonthEnd financial obituary: survived day ${day} of 30, ${title}`}
             className="obit-in mx-auto block w-[82%] rounded-2xl"
-            style={{ aspectRatio: '9 / 16', boxShadow: '0 0 0 1px var(--color-line)' }}
+            // Explicitly allow the native long-press menu (Save / Share image) on this image.
+            style={{ aspectRatio: '9 / 16', boxShadow: '0 0 0 1px var(--color-line)', WebkitTouchCallout: 'default', WebkitUserSelect: 'auto', userSelect: 'auto' }}
+            draggable
           />
         ) : (
           <div className="mx-auto w-[82%] animate-pulse rounded-2xl bg-surface" style={{ aspectRatio: '9 / 16' }} />
         )}
-        <p className="rise rise-4 mt-3 text-center text-sm text-muted">👆 Long-press image to save &amp; share to Story</p>
-        <button
-          onClick={onDownload}
-          className="press mx-auto mt-3 block rounded-xl border border-line px-5 py-2.5 text-sm font-semibold text-white"
-        >
-          ⬇ Download image
-        </button>
+        <div className={`rise rise-4 mx-auto mt-4 grid w-[82%] gap-2 ${canShareImage ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {canShareImage && (
+            <button
+              type="button"
+              onClick={onShareImage}
+              disabled={!shot}
+              className="press rounded-xl border border-lime/70 bg-lime/10 px-3 py-2.5 text-sm font-semibold text-lime disabled:opacity-40"
+            >
+              📲 Share to Story
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onSaveImage}
+            disabled={!shot}
+            className="press rounded-xl border border-line px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+          >
+            ⬇ Save image
+          </button>
+        </div>
+        <p className="rise rise-4 mt-2 text-center text-xs text-muted">
+          {canShareImage
+            ? 'Pick Instagram, WhatsApp or Snapchat → Story. You can also long-press the image.'
+            : 'Save it, then post it to your Story from your gallery.'}
+        </p>
       </div>
 
       {/* Direct share targets (always available; the main button uses the phone's own share sheet). */}
