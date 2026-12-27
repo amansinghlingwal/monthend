@@ -12,7 +12,8 @@ const DIST = path.join(__dirname, 'dist');
 
 // ---------- SQLite ----------
 fs.mkdirSync(DATA_DIR, { recursive: true });
-const db = new Database(path.join(DATA_DIR, 'monthend.db'));
+// Don't go back to the old name, monthend.db: on the live server that file is full of made-up votes.
+const db = new Database(path.join(DATA_DIR, 'votes.db'));
 db.pragma('journal_mode = WAL');
 // Safe with WAL and far cheaper per write (no fsync on every commit) — keeps a write flood from stalling the app.
 db.pragma('synchronous = NORMAL');

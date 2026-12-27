@@ -12,7 +12,7 @@ Dev with hot reload: `npm start` in one terminal, `npm run dev` in another (Vite
 
 ## Deploy (Embarko)
 - Build: `npm install && npm run build` · Start: `npm start` · Node 22 (pinned in `engines`; Tailwind 4 and better-sqlite3 need Node 20+)
-- Env: `PORT` (provided by host), `DATA_DIR` → point at the persistent volume (SQLite file `monthend.db`, WAL mode).
+- Env: `PORT` (provided by host), `DATA_DIR` → point at the persistent volume (SQLite file `votes.db`, WAL mode).
 - No Dockerfile, no websockets, no cron, no external APIs.
 
 ## API
