@@ -1,5 +1,11 @@
 # MonthEnd — Survive 30 Days on ₹5,000
 
+**Play it here: [monthend.embarko.app](https://monthend.embarko.app)**
+
+| A day in the month | How it usually ends |
+|---|---|
+| <img src="docs/app-card.png" width="240" alt="Day 4 card: the Goa group wants a ₹1,500 advance, with Reject and Accept buttons below"> | <img src="docs/app-ending.png" width="240" alt="Financial obituary stamped Bankrupt: lasted 8 of 30 days, final balance minus ₹224"> |
+
 Swipe survival game (Reigns-style) for Indian college students. One Node process: Express serves the built Vite/React app from `dist/` plus a tiny SQLite-backed crowd-stats API.
 
 ## Run
