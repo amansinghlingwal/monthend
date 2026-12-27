@@ -16,6 +16,12 @@ npm start            # http://0.0.0.0:$PORT (default 3000)
 ```
 Dev with hot reload: `npm start` in one terminal, `npm run dev` in another (Vite proxies `/api`).
 
+## Tests
+```
+npm test
+```
+Covers the swipe rules, what the deck deals, the card data and the API. GitHub runs it on every push, along with the build.
+
 ## Deploy (Embarko)
 - Build: `npm install && npm run build` · Start: `npm start` · Node 22 (pinned in `engines`; Tailwind 4 and better-sqlite3 need Node 20+)
 - Env: `PORT` (provided by host), `DATA_DIR` → point at the persistent volume (SQLite file `votes.db`, WAL mode).
