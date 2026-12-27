@@ -24,20 +24,10 @@ db.exec(`CREATE TABLE IF NOT EXISTS card_stats (
   right_bankrupt INTEGER DEFAULT 0
 )`);
 
-// Seed believable crowd numbers (40-150 votes per side) for any card not yet in the table.
-const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-const seedRow = db.prepare(
-  'INSERT OR IGNORE INTO card_stats (card_id, left_count, right_count, left_bankrupt, right_bankrupt) VALUES (?, ?, ?, ?, ?)'
-);
+// Every card needs a row for the vote updates below. Counts start at zero, so only real swipes show.
+const addRow = db.prepare('INSERT OR IGNORE INTO card_stats (card_id) VALUES (?)');
 db.transaction(() => {
-  for (const c of CARDS) {
-    const l = rand(40, 150), r = rand(40, 150);
-    // Spending choices go broke more often than saving choices.
-    const rSpend = (c.right.fx.money || 0) < 0, lSpend = (c.left.fx.money || 0) < 0;
-    const lb = Math.round(l * (lSpend ? rand(55, 85) : rand(25, 55)) / 100);
-    const rb = Math.round(r * (rSpend ? rand(55, 85) : rand(25, 55)) / 100);
-    seedRow.run(c.id, l, r, lb, rb);
-  }
+  for (const c of CARDS) addRow.run(c.id);
 })();
 
 const VALID_IDS = new Set(CARDS.map((c) => c.id));

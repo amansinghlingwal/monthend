@@ -101,11 +101,15 @@ export default function App() {
       const broke = dir === 'left' ? row.left_bankrupt : row.right_bankrupt;
       const pct = Math.round((100 * mine) / Math.max(1, l + r));
       const bpct = Math.round((100 * broke) / Math.max(1, mine));
-      setPill({ k, text: `${pct}% ${opt.crowd} — ${bpct}% of them went broke.` });
-      later('pill', () => setPill(null), 1800);
+      // Repeatable cards can hold several of your own votes. Quote a crowd only once someone else has voted.
+      const own = (row.own || 0) + 1;
+      if (l + r > own) {
+        setPill({ k, text: `${pct}% ${opt.crowd} — ${bpct}% of them went broke.` });
+        later('pill', () => setPill(null), 1800);
+      }
       setStats((s) => ({
         ...s,
-        cardStats: { ...s.cardStats, [c.id]: { ...row, left_count: l, right_count: r } },
+        cardStats: { ...s.cardStats, [c.id]: { ...row, left_count: l, right_count: r, own } },
       }));
     }
 
@@ -290,7 +294,7 @@ export default function App() {
       </div>
       {game.day === 1 && stats?.totalPlayers ? (
         <div className="num -mt-1 text-center text-[11px] text-muted">
-          {stats.totalPlayers.toLocaleString('en-IN')} students tried surviving this month
+          {stats.totalPlayers.toLocaleString('en-IN')} {stats.totalPlayers === 1 ? 'student' : 'students'} tried surviving this month
         </div>
       ) : null}
     </div>
